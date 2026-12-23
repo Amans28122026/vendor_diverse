@@ -36,4 +36,5 @@ urlpatterns = [
         SpectacularRedocView.as_view(url_name="schema"),
         name="redoc",
     ),
+    path("api/onboarding/", include("onboarding.urls")),
 ]
