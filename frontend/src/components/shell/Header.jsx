@@ -12,6 +12,7 @@ function Header({
   userRole = "Administrator",
   onSearch = () => {},
   onMenuClick = () => {},
+  onLogout = () => {},
 }) {
   const [searchText, setSearchText] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
@@ -126,6 +127,7 @@ function Header({
                 <span>Account</span>
                 <strong>{userRole}</strong>
             </div>
+            <button type="button" className="profile-logout" onClick={onLogout}>Sign out</button>
             </div>
         )}
         </div>

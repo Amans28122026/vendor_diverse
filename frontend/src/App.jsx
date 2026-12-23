@@ -1,8 +1,9 @@
 import AppRoutes from "./routes/AppRoutes";
+import { AuthProvider } from "./app/AuthContext";
 import "./App.css";
 
 function App() {
-  return <AppRoutes />;
+  return <AuthProvider><AppRoutes /></AuthProvider>;
 }
 
 export default App;

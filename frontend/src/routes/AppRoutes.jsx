@@ -12,20 +12,15 @@ import VendorLayout from "../layouts/VendorLayout";
 import StaffDashboard from "../pages/staff/StaffDashboard";
 import VendorDashboard from "../pages/vendor/VendorDashboard";
 
+import LoginPage from "../pages/auth/LoginPage";
+import ProtectedRoute from "../app/ProtectedRoute";
+import { useAuth } from "../app/AuthContext";
+
 import {
   staffNavigation,
   vendorNavigation,
 } from "../data/navigation";
 
-const staffUser = {
-  name: "Aman Shukla",
-  role: "Administrator",
-};
-
-const vendorUser = {
-  name: "Vendor User",
-  role: "Vendor Administrator",
-};
 
 function ModulePlaceholder({ title, workspace }) {
   return (
@@ -35,7 +30,9 @@ function ModulePlaceholder({ title, workspace }) {
           <div className="eyebrow">
             {workspace.toUpperCase()} / MODULE
           </div>
+
           <h1>{title}</h1>
+
           <p>
             Manage and monitor {title.toLowerCase()} from this workspace.
           </p>
@@ -44,24 +41,90 @@ function ModulePlaceholder({ title, workspace }) {
 
       <div className="panel module-placeholder">
         <h2>{title}</h2>
+
         <p>
           This module will be developed according to its business
           requirements, screens and workflows.
         </p>
+
         <span>Prototype stage · Development pending</span>
       </div>
     </>
   );
 }
 
+
+// Default redirect after authentication restoration
+function DefaultRedirect() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="auth-loading">
+        Restoring your session...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login/staff" replace />;
+  }
+
+  return (
+    <Navigate
+      to={
+        user.account_type === "VENDOR"
+          ? "/vendor/dashboard"
+          : "/app/dashboard"
+      }
+      replace
+    />
+  );
+}
+
+
 function AppRoutes() {
+  const { user, logout } = useAuth();
+
+  const displayUser = {
+    name:
+      [user?.first_name, user?.last_name]
+        .filter(Boolean)
+        .join(" ") || user?.email || "User",
+
+    role:
+      user?.account_type === "STAFF"
+        ? "Administrator"
+        : "Vendor Administrator",
+  };
+
   return (
     <BrowserRouter>
       <Routes>
-        {/* Buyer / Internal Staff Workspace */}
+
+        {/* Authentication Pages */}
+        <Route
+          path="/login/staff"
+          element={<LoginPage accountType="STAFF" />}
+        />
+
+        <Route
+          path="/login/vendor"
+          element={<LoginPage accountType="VENDOR" />}
+        />
+
+
+        {/* Staff Workspace */}
         <Route
           path="/app"
-          element={<StaffLayout user={staffUser} />}
+          element={
+            <ProtectedRoute requiredAccountType="STAFF">
+              <StaffLayout
+                user={displayUser}
+                onLogout={logout}
+              />
+            </ProtectedRoute>
+          }
         >
           <Route
             index
@@ -90,10 +153,18 @@ function AppRoutes() {
           })}
         </Route>
 
+
         {/* Vendor Workspace */}
         <Route
           path="/vendor"
-          element={<VendorLayout user={vendorUser} />}
+          element={
+            <ProtectedRoute requiredAccountType="VENDOR">
+              <VendorLayout
+                user={displayUser}
+                onLogout={logout}
+              />
+            </ProtectedRoute>
+          }
         >
           <Route
             index
@@ -122,16 +193,19 @@ function AppRoutes() {
           })}
         </Route>
 
-        {/* Default and unknown routes */}
+
+        {/* Default Route */}
         <Route
           path="/"
-          element={<Navigate to="/app/dashboard" replace />}
+          element={<DefaultRedirect />}
         />
 
+        {/* Unknown Routes */}
         <Route
           path="*"
-          element={<Navigate to="/app/dashboard" replace />}
+          element={<DefaultRedirect />}
         />
+
       </Routes>
     </BrowserRouter>
   );

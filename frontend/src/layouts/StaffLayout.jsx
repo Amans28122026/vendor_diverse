@@ -12,7 +12,7 @@ import Breadcrumb from "../components/shell/Breadcrumb";
 
 import { staffNavigation } from "../data/navigation";
 
-function StaffLayout({ user }) {
+function StaffLayout({ user, onLogout }) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -58,6 +58,7 @@ function StaffLayout({ user }) {
           userRole={user?.role || "Administrator"}
           onSearch={setSearchQuery}
           onMenuClick={() => setMenuOpen(true)}
+          onLogout={onLogout}
         />
 
         <section className="page-content">

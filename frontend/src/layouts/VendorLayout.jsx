@@ -12,7 +12,7 @@ import Breadcrumb from "../components/shell/Breadcrumb";
 
 import { vendorNavigation } from "../data/navigation";
 
-function VendorLayout({ user }) {
+function VendorLayout({ user, onLogout }) {
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -58,6 +58,7 @@ function VendorLayout({ user }) {
           userRole={user?.role || "Vendor"}
           onSearch={setSearchQuery}
           onMenuClick={() => setMenuOpen(true)}
+          onLogout={onLogout}
         />
 
         <section className="page-content">
